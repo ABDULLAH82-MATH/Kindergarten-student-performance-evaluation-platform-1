@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة إنجاز | تقييم أداء طلبة رياض الأطفال - مدرسة الحمدانية الكبرى الخاصة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f1f5f9; }
+        
+        /* ترويسة خاصة بالطباعة فقط */
+        .print-only-title { display: none; }
+
+        /* إعدادات الطباعة الصارمة والاحترافية */
+        @media print {
+            @page { size: A4 portrait; margin: 0; }
+            html, body {
+                width: 210mm !important; height: 297mm !important;
+                margin: 0 !important; padding: 0 !important;
+                background-color: white !important;
+                overflow: hidden !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                box-sizing: border-box !important;
+            }
+            .no-print, header, #evaluation-form-container, #calc-modal, footer, nav { display: none !important; }
+            a[href]:after { content: none !important; }
+            
+            /* إظهار عنوان الطباعة المطلوب */
+            .print-only-title { 
+                display: block !important; 
+                text-align: center !important; 
+                font-size: 22px !important; 
+                font-weight: 800 !important; 
+                color: #1e1b4b !important;
+                margin-bottom: 15px !important;
+                border-bottom: 2px solid #e2e8f0 !important;
+                padding-bottom: 10px !important;
+            }
+
+            #view-teacher-profile { 
+                display: flex !important; flex-direction: column !important;
+                width: 210mm !important; height: 297mm !important; 
+                padding: 12mm 15mm !important; box-sizing: border-box !important;
+                gap: 8px !important;
+            }
+            .print-header-card { padding: 10px 15px !important; margin-bottom: 0 !important; flex-shrink: 0 !important; border: 1px solid #e2e8f0 !important; box-shadow: none !important; }
+            .print-table-container { flex-grow: 1 !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; border: 1px solid #e2e8f0 !important; box-shadow: none !important; margin-bottom: 0 !important; }
+            .print-table-wrapper { flex-grow: 1 !important; overflow: hidden !important; }
+            table { width: 100% !important; table-layout: fixed; }
+            th, td { padding: 6px 8px !important; font-size: 11px !important; line-height: 1.3 !important; word-wrap: break-word; }
+            th { font-size: 12px !important; padding: 8px !important; }
+            h2 { font-size: 16px !important; margin: 0 !important;}
+            h3 { font-size: 14px !important; }
+            p, span { font-size: 11px !important; }
+            .text-2xl { font-size: 18px !important; }
+            .text-lg { font-size: 16px !important; }
+            .text-xs { font-size: 10px !important; }
+            .print-push-bottom { margin-top: auto !important; padding-top: 15px !important; flex-shrink: 0 !important; border-top: 2px solid #cbd5e1 !important; }
+            .avoid-break { page-break-inside: avoid !important; }
+        }
+
+        .rating-radio:checked + label {
+            background-color: #6366f1; 
+            color: white; border-color: #4f46e5;
+            transform: scale(1.03); box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.4);
+        }
+        .auto-filled-pulse { animation: pulse-purple 1s ease-out; }
+        @keyframes pulse-purple {
+            0% { background-color: #f3e8ff; border-color: #a855f7; transform: scale(1.01); }
+            100% { background-color: #f8fafc; border-color: #e2e8f0; transform: scale(1); }
+        }
+        .page-view { display: none; animation: fadeIn 0.4s ease; }
+        .page-view.active { flex-grow: 1; display: flex; flex-direction: column; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col relative">
+
+    <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-900 text-white shadow-lg sticky top-0 z-40 no-print border-b border-indigo-500/20">
+        <div class="max-w-7xl mx-auto px-4 py-10 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="bg-indigo-500/10 p-3 rounded-xl backdrop-blur-md border border-indigo-500/20 shrink-0">
+                    <svg class="w-10 h-10 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-black tracking-wide cursor-pointer hover:text-indigo-300 transition-colors" onclick="showMainDashboard()">منصة إنجاز الرقمية لتقييم أداء طلبة رياض الأطفال في مدرسة الحمدانية الكبرى الخاصة</h1>
+                    <p class="text-sm text-indigo-200/70 mt-2">نظام المتابعة التخصصي والتغذية الراجعة وفق المواد الدراسية والشعب</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 text-sm bg-black/20 px-4 py-2 rounded-full border border-indigo-500/20 shrink-0">
+                <span class="font-bold text-indigo-200">ملف معلمات الروضة</span>
+                <span class="text-indigo-500">|</span>
+                <span id="current-date" class="text-xs font-semibold text-slate-300"></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 lg:p-6 flex flex-col">
+
+        <div id="view-dashboard" class="page-view active space-y-6">
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/60 flex items-center justify-between transition-all hover:shadow-md">
+                    <div><p class="text-sm font-semibold text-slate-500">عمليات الرصد المنجزة</p><h3 id="stat-total-evals" class="text-2xl font-bold text-slate-800 mt-1">0</h3></div>
+                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/60 flex items-center justify-between transition-all hover:shadow-md">
+                    <div><p class="text-sm font-semibold text-slate-500">متوسط الأداء العام</p><h3 id="stat-avg-performance" class="text-2xl font-bold text-emerald-600 mt-1">0%</h3></div>
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg></div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/60 flex items-center justify-between transition-all hover:shadow-md">
+                    <div><p class="text-sm font-semibold text-slate-500">بحاجة دعم وتطوير</p><h3 id="stat-needs-dev" class="text-2xl font-bold text-amber-600 mt-1">0</h3></div>
+                    <div class="p-3 bg-amber-50 text-amber-500 rounded-xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg></div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/60 flex items-center justify-between transition-all hover:shadow-md">
+                    <div><p class="text-sm font-semibold text-slate-500">إجمالي الطلبة بالمنصة</p><h3 id="stat-total-students" class="text-2xl font-bold text-purple-600 mt-1">0</h3></div>
+                    <div class="p-3 bg-purple-50 text-purple-600 rounded-xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div id="evaluation-form-container" class="lg:col-span-1 space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 relative overflow-hidden">
+                        <div class="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
+                            <span class="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg></span>
+                            <h2 class="text-lg font-bold text-slate-800">أداة رصد تقييم أداء الطالب</h2>
+                        </div>
+
+                        <form id="evaluation-form" class="space-y-4" onsubmit="handleFormSubmit(event)">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">اسم الطالب المستهدف</label>
+                                <input type="text" id="students-input" list="students-datalist" required onchange="handleStudentSelect()" placeholder="ابحث أو اكتب اسم الطالب..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 transition-all focus:outline-none">
+                                <datalist id="students-datalist"></datalist>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">الصف والشعبة (إدخال يدوي)</label>
+                                    <input type="text" id="student-class-display" required placeholder="اكتبي الصف والشعبة..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">المادة الدراسية</label>
+                                    <select id="subject-select" required onchange="handleSubjectChange()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                        <option value="اللغة العربية">اللغة العربية</option>
+                                        <option value="التربية الإسلامية">التربية الإسلامية</option>
+                                        <option value="الرياضيات">الرياضيات</option>
+                                        <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+                                        <option value="العلوم">العلوم</option>
+                                        <option value="المهارات الحياتية والاجتماعية">المهارات الحياتية</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1 flex justify-between">
+                                    <span>درجة تقييم المادة (من 100)</span>
+                                    <span class="text-[10px] text-purple-600 font-bold hidden" id="auto-fill-badge">تم التشخيص آلياً ✓</span>
+                                </label>
+                                <div class="flex gap-2">
+                                    <input type="number" id="visit-score" min="0" max="100" step="0.1" required placeholder="مثال: 92" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                    <button type="button" onclick="openCalculator()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 rounded-xl flex items-center justify-center shadow-md group shrink-0 transition-all" title="فتح حاسبة المؤشرات الذكية حسب المادة">
+                                        <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">أبرز مهارة تميز (نقطة القوة)</label>
+                                <input type="text" id="strength-point" required readonly placeholder="تحدد تلقائياً من الحاسبة..." class="w-full px-3 py-2 bg-emerald-50 border border-emerald-100 rounded-xl text-xs font-bold text-emerald-700 focus:outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">الاحتياجات والمؤشرات التي بحاجة دعم</label>
+                                <input type="text" id="weakness-point" required readonly placeholder="تحدد تلقائياً للمؤشرات الضعيفة..." class="w-full px-3 py-2 bg-rose-50 border border-rose-100 rounded-xl text-xs font-bold text-rose-700 focus:outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">التقرير السلوكي والتغذية الراجعة التخصصية</label>
+                                <textarea id="evaluator-note" rows="3" required placeholder="استخدم الحاسبة لتوليد تقرير وصفي دقيق وموجه حسب المادة..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs leading-relaxed focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">توصيات رئيسة قسم الروضة الإضافية</label>
+                                <textarea id="other-recommendations" rows="2" placeholder="أضف أي توصيات إضافية اختيارية..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs leading-relaxed focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                            </div>
+
+                            <div class="flex gap-2 mt-2">
+                                <button type="submit" class="flex-grow py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                                    اعتماد وحفظ السجل الدراسي
+                                </button>
+                                <button type="button" onclick="clearForm()" class="py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 font-semibold rounded-xl transition-all flex items-center justify-center shrink-0" title="تفريغ الحقول">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H18.5"></path></svg>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 space-y-6">
+                    <div id="recommendation-box" class="bg-slate-900 text-white p-5 rounded-2xl shadow-md border border-slate-800 transition-all duration-500 relative overflow-hidden hidden">
+                        <div class="relative z-10">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-2.5 py-1 bg-indigo-500/20 text-indigo-300 rounded-full text-xs font-bold border border-indigo-500/30">حالة الاعتماد التلقائي</span>
+                            </div>
+                            <h3 id="rec-title" class="text-sm font-bold text-indigo-400"></h3>
+                            <p id="rec-text" class="text-xs text-slate-300 mt-2 leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden avoid-break flex flex-col h-full">
+                        <div class="p-5 border-b border-slate-100 bg-slate-50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shrink-0">
+                            <h2 class="text-base font-bold text-slate-800">سجلات أداء طلبة رياض الأطفال (Portfolios)</h2>
+                            
+                            <div class="flex flex-wrap gap-2 no-print">
+                                <button onclick="shareDataLink()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border border-indigo-100">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 10.742l4.632-2.316a3 3 0 11.434 1.74l-4.632 2.316a3 3 0 11-.434-1.74z"></path></svg>
+                                    مشاركة رابط البيانات الحالي
+                                </button>
+                                <button onclick="resetPlatform()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border border-rose-100">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    مسح البيانات
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto flex-grow">
+                            <table class="w-full text-right border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100/80 text-slate-500 text-xs uppercase font-bold border-b border-slate-200">
+                                        <th class="p-4">اسم الطالب </th>
+                                        <th class="p-4 text-center">الموقع الدراسي (الشعبة)</th>
+                                        <th class="p-4 text-center">المعدل العام</th>
+                                        <th class="p-4 text-center">المواد المقيّمة</th>
+                                        <th class="p-4 text-center">الملف التراكمي</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="main-students-list" class="divide-y divide-slate-100">
+                                    <tr><td colspan="5" class="p-6 text-center text-slate-400 text-xs">جاري تهيئة قاعدة بيانات المدارس...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-teacher-profile" class="page-view space-y-6 flex flex-col">
+            
+            <button onclick="showMainDashboard()" class="no-print mb-2 flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-indigo-600 transition-all shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                الرجوع إلى لوحة التحكم الرئيسية
+            </button>
+
+            <div class="print-only-title">سجل تقييم أداء طلبة رياض الأطفال في مدرسة الحمدانية الكبرى الخاصة</div>
+
+            <div class="print-header-card bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shrink-0">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-2xl flex items-center justify-center border border-indigo-200/40 shadow-inner">
+                        <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    </div>
+                    <div>
+                        <h2 id="profile-name" class="text-xl font-black text-slate-800">اسم الطالب</h2>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="px-2.5 py-0.5 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-md border border-indigo-100" id="profile-specialty">الصف</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200/60">
+                    <div class="text-center px-4 border-l border-slate-200">
+                        <span class="block text-[10px] font-bold text-slate-400 uppercase">المواد المرصودة</span>
+                        <span id="profile-visits" class="text-lg font-black text-slate-700">0</span>
+                    </div>
+                    <div class="text-center px-4">
+                        <span class="block text-[10px] font-bold text-slate-400 uppercase">معدل الإنجاز التراكمي</span>
+                        <span id="profile-avg" class="text-lg font-black text-indigo-600">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="print-table-container bg-white rounded-2xl shadow-sm border border-slate-200/60 flex flex-col">
+                <div class="p-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center shrink-0">
+                    <h2 class="text-base font-bold text-slate-800">السجل الأكاديمي والتحليلات الوصفية حسب المواد</h2>
+                    <button onclick="window.print()" class="no-print px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-all flex items-center gap-1.5 shadow-md">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        طباعة وإصدار الشهادة PDF
+                    </button>
+                </div>
+                <div class="print-table-wrapper overflow-x-auto">
+                    <table class="w-full text-right border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase font-bold border-b border-slate-200">
+                                <th class="p-3 w-28">التاريخ والمادة</th>
+                                <th class="p-3 text-center w-20">التقييم الرقمي</th>
+                                <th class="p-3 w-44">المهارة المتميزة</th>
+                                <th class="p-3">تقرير التوجيه الأكاديمي والتوصيات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="profile-history-list" class="divide-y divide-slate-100">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="print-push-bottom mt-6 pt-6 border-t border-slate-200 flex justify-around items-end text-center avoid-break gap-8">
+                <div class="flex flex-col items-center gap-4 w-2/5">
+                    <span contenteditable="true" class="font-bold text-sm text-slate-800 bg-transparent outline-none hover:bg-slate-100 px-2 py-1 rounded border-b border-transparent focus:border-indigo-500">مربي الصف</span>
+                    <span contenteditable="true" class="text-sm font-semibold text-slate-400 bg-transparent outline-none hover:bg-slate-100 px-4 py-1 border-b-2 border-dashed border-slate-300 w-full focus:border-indigo-500">الاسم والتوقيع...</span>
+                </div>
+                
+                <div class="flex flex-col items-center gap-4 w-2/5">
+                    <span contenteditable="true" class="font-bold text-sm text-slate-800 bg-transparent outline-none hover:bg-slate-100 px-2 py-1 rounded border-b border-transparent focus:border-indigo-500">رئيس قسم رياض الأطفال</span>
+                    <span contenteditable="true" class="text-sm font-bold text-slate-700 bg-transparent outline-none hover:bg-slate-100 px-4 py-1 border-b-2 border-dashed border-slate-300 w-full focus:border-indigo-500">أ/ ولاء يونس الدهيسات</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="calc-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 flex justify-center items-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-slate-900 text-white p-4 flex justify-between items-center shrink-0 border-b border-indigo-500/20">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-indigo-500/20 rounded-xl border border-indigo-500/10">
+                        <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012 2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold flex items-center gap-2">
+                            <span>مصفوفة التقييم والمؤشرات التخصصية لمادة:</span>
+                            <span id="calc-subject-badge" class="px-2.5 py-0.5 bg-indigo-600 rounded-lg text-xs font-black">العربية</span>
+                        </h3>
+                        <p class="text-[10px] text-slate-400 mt-0.5">تتحول بنود المعايير الـ 17 تلقائياً بناءً على المادة الفعّالة لضمان دقة الرصد والتشخيص التشغيلي.</p>
+                    </div>
+                </div>
+                <button onclick="closeCalculator()" class="text-slate-400 hover:text-rose-400 transition-colors focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div class="p-4 overflow-y-auto bg-slate-50 border-b border-slate-200" id="calc-items"></div>
+            
+            <div class="p-4 bg-white shrink-0 flex flex-col gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div class="text-center md:text-right flex flex-col justify-center border-l border-slate-200/80 pl-2">
+                        <span class="text-xs text-slate-500 font-bold block mb-1">المعدل الموزون للبنود:</span>
+                        <span id="live-calc-score" class="text-3xl font-black text-indigo-600 tracking-tight">0%</span>
+                    </div>
+                    <div class="bg-emerald-50 p-2 rounded-lg border border-emerald-100 flex flex-col justify-center">
+                        <span class="text-[10px] font-bold text-emerald-700">أعلى تميز مستنتج (4):</span>
+                        <p id="live-strength" class="text-xs font-bold text-slate-700 mt-1 truncate">---</p>
+                    </div>
+                    <div class="bg-rose-50 p-2 rounded-lg border border-rose-100 flex flex-col justify-center">
+                        <span class="text-[10px] font-bold text-rose-700">الاحتياجات المكتشفة دون المعيار (&lt; 3):</span>
+                        <p id="live-weaknesses" class="text-xs font-bold text-slate-700 mt-1 truncate">---</p>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button onclick="clearCalculator()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition-all flex items-center justify-center" title="إعادة ضبط البنود">تصفير الحساب</button>
+                    <button onclick="closeCalculator()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold transition-all">إلغاء</button>
+                    <button onclick="applyCalculation()" class="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-indigo-100">تشخيص وتعبئة آلياً</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-white border-t border-slate-200 mt-auto py-6 text-center no-print shrink-0">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col gap-2">
+            <p class="font-bold text-slate-700 text-sm flex items-center justify-center gap-2">
+                تصميم أ/عبدالله الدهيسات 
+                <span class="text-slate-300">|</span> 
+                <a href="mailto:abdalleh_h@hotmail.com" target="_blank" class="text-indigo-600 hover:text-indigo-800 transition-all inline-flex items-center gap-1 hover:underline">
+                    تفضل للمزيد هنا
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                </a>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('ar-SA');
+
+        // مصفوفة الطلاب الافتراضية
+        let studentsDatabase = [
+            { name: "ابراهيم وائل مهرات", group: "روضة ثانية - شعبة A" },
+            { name: "ادم عبدالمجيد قنبر", group: "روضة ثانية - شعبة A" },
+            { name: "ادم محمد ربحى بداونه", group: "روضة ثانية - شعبة A" },
+            { name: "جورى عبدالغنى اللول", group: "روضة ثانية - شعبة A" },
+            { name: "خديجه بهاء الدين محمد على مدثر", group: "روضة ثانية - شعبة A" },
+            { name: "رقيه امير محمد عبدالعزيز ابوسالم", group: "روضة ثانية - شعبة A" },
+            { name: "زيد خلدون زيد مصطفى", group: "روضة ثانية - شعبة A" },
+            { name: "زينب منصورى", group: "روضة ثانية - شعبة A" },
+            { name: "سلطان محمد السمره", group: "روضة ثانية - شعبة A" },
+            { name: "سيف عماد احمد عامر", group: "روضة ثانية - شعبة A" },
+            { name: "عائشه حافظ نظر الاسلام", group: "روضة ثانية - شعبة A" },
+            { name: "عبدالرحمن مروان قاسم احمد المنصورى", group: "روضة ثانية - شعبة A" },
+            { name: "عمر اسامه العمورى", group: "روضة ثانية - شعبة A" },
+            { name: "محمود الشافعى سلامه محمود طلب", group: "روضة ثانية - شعبة A" },
+            { name: "ميثاء بنت ناصر بن عامر الدوسرى", group: "روضة ثانية - شعبة A" },
+            { name: "نصره حفيظ فاروق احمد", group: "روضة ثانية - شعبة A" },
+            { name: "روفان محمد ثابت احمد السيد", group: "روضة ثانية - شعبة B" },
+            { name: "صفاء لصفر", group: "روضة ثانية - شعبة B" },
+            { name: "عمر معتصم اسماعيل صالح", group: "روضة ثانية - شعبة B" },
+            { name: "عمر يمان حجازى", group: "روضة ثانية - شعبة B" },
+            { name: "فارس عوض عبدالكريم الفار", group: "روضة ثانية - شعبة B" },
+            { name: "لوسين اراس محمود", group: "روضة ثانية - شعبة B" },
+            { name: "لينا ياسر صديق ابراهيم", group: "روضة ثانية - شعبة B" },
+            { name: "محمد ابراهيم محمد حمدان", group: "روضة ثانية - شعبة B" },
+            { name: "ملاك حمد مصبح غميل الشامسى", group: "روضة ثانية - شعبة B" },
+            { name: "ميثا محمود عامود", group: "روضة ثانية - شعبة B" },
+            { name: "نوح انور احدب", group: "روضة ثانية - شعبة B" },
+            { name: "هبه سامر عبدالرحيم عياصره", group: "روضة ثانية - شعبة B" },
+            { name: "هدى عامر اللحام", group: "روضة ثانية - شعبة B" },
+            { name: "يوسف محمد يوسف احمد عبدالنعيم", group: "روضة ثانية - شعبة B" },
+            { name: "احمد لصفر", group: "روضة أولى - شعبة A" },
+            { name: "المها عماد عطا الخطيب", group: "روضة أولى - شعبة A" },
+            { name: "زايد عبدالله حمود عبدالله الكعبي", group: "روضة أولى - شعبة A" },
+            { name: "ساره عمر بكلى", group: "روضة أولى - شعبة A" },
+            { name: "سيريل ابراهيم رشو", group: "روضة أولى - شعبة A" },
+            { name: "عز الدين اسامه محمد الحمزه", group: "روضة أولى - شعبة A" },
+            { name: "قيصر احمد شالاتى", group: "روضة أولى - شعبة A" },
+            { name: "ماريا محمود صدقه", group: "روضة أولى - شعبة A" },
+            { name: "محمد سامر عبدالرحيم عياصره", group: "روضة أولى - شعبة A" },
+            { name: "مسك عبدالغنى نجاح صالح ابو غاليه", group: "روضة أولى - شعبة A" },
+            { name: "ياسر اسك", group: "روضة أولى - شعبة A" }
+        ];
+
+        // مصفوفة مؤشرات التقييم الديناميكية مقسمة حسب كل مادة دراسية
+        const subjectIndicators = {
+            "اللغة العربية": [
+                { id: 1, name: "تمييز الحروف العربية بآصواتها المختلفة" },
+                { id: 2, name: "مهارة التعبير الشفهي والتحدث بتركيب جملي صحيح" },
+                { id: 3, name: "إدراك شكل الحرف والقدرة على كتابته وتلوينه" },
+                { id: 4, name: "الاستماع الجيد والتفاعل مع القصص المسرودة وعناصرها" },
+                { id: 5, name: "تمييز الكلمات المألوفة وبناء حصيلة لغوية جديدة" },
+                { id: 6, name: "القدرة على التفريق بين المذكر والمؤنث مبدئياً" },
+                { id: 7, name: "إدراك المفاهيم والمصطلحات المكانية (فوق، تحت، أمام)" },
+                { id: 8, name: "الربط البصري بين الكلمات المكتوبة والصور المعبرة" },
+                { id: 9, name: "التحكم بالعضلات الدقيقة في مسك الق القلم لكتابة الأحرف" },
+                { id: 10, name: "الثقة بالنفس أثناء التحدث والقراءة الفردية أمام الأقران" },
+                { id: 11, name: "استخدام مهارة السؤال والجواب لاستكشاف معاني الكلمات" },
+                { id: 12, name: "المشاركة الفعالة في الأناشيد والقصائد اللغوية الصفية" },
+                { id: 13, name: "سرعة الاستجابة للأوامر والتعليمات الشفهية الموجهة" },
+                { id: 14, name: "تمييز المقاطع الصوتية القصيرة والطويلة (المدود)" },
+                { id: 15, name: "المحافظة على ترتيب الدفتر الدراسي والأدوات الخاصة به" },
+                { id: 16, name: "مهارة تمييز الحرف الأول والحرف الأخير في الكلمات الفردية" },
+                { id: 17, name: "حب التعلم والشغف بزيادة القراءة وحلقات الاستكشاف اللغوي" }
+            ],
+            "التربية الإسلامية": [
+                { id: 1, name: "حفظ قصار السور من القرآن الكريم بأسلوب الترديد المقنن" },
+                { id: 2, name: "فهم واستيعاب معاني الآيات والقصص النبوية المبسطة" },
+                { id: 3, name: "معرفة الأركان الأساسية البسيطة (الشهادتان، الصلاة)" },
+                { id: 4, name: "تطبيق الآداب الإسلامية اليومية (البسملة، السلام, التسمية)" },
+                { id: 5, name: "الاستجابة لمهارات التوجيه القيمي والديني والسلوكي المباشر" },
+                { id: 6, name: "معرفة حب الله ورسوله والوالدين من خلال السلوك والتفاعل" },
+                { id: 7, name: "تقدير النعم الإلهية والمحافظة على البيئة والمحيط المدرسي" },
+                { id: 8, name: "تمثيل قيم الصدق والأمانة في التعامل الصفي واليومي" },
+                { id: 9, name: "حسن الاستماع والإنصات أثناء تلاوة القرآن الصفي الكريم" },
+                { id: 10, name: "بر الوالدين وحب مساعدة الأهل والأقارب والأقران" },
+                { id: 11, name: "التعود على آداب الطعام والشراب ودخول المسجد" },
+                { id: 12, name: "معرفة الأعياد والمناسبات الإسلامية والاعتزاز بها" },
+                { id: 13, name: "الالتزام بالنظافة الشخصية والبدنية كجزء من الهوية الإسلامية" },
+                { id: 14, name: "مشاركة الزملاء بالخير وتجنب السلوك الأناني الضار" },
+                { id: 15, name: "التعبير عن الشكر والامتنان بعبارات (الحمد لله، جزاك الله خيراً)" },
+                { id: 16, name: "الانضباط الصفي احترماً لكلام المعلم والتوجيه الأخلاقي" },
+                { id: 17, name: "حب الأناشيد الدينية والتعليمية والمشاركة بحماس وثقة" }
+            ],
+            "الرياضيات": [
+                { id: 1, name: "التعرف على الأعداد وقراءتها وكتابتها بشكل صحيح" },
+                { id: 2, name: "القدرة على العد التصاعدي والتنازلي من 1 إلى 20" },
+                { id: 3, name: "الربط الصحيح بين الرقم والمدلول العددي المحسوس له" },
+                { id: 4, name: "تمييز الأشكال الهندسية الأساسية (دائرة، مربع، مثلث)" },
+                { id: 5, name: "تصنيف المجموعات بناءً على اللون، الحجم، أو الشكل" },
+                { id: 6, name: "المقارنة والمفاضلة بين الكميات والمقادير (أكثر، أقل، متساوي)" },
+                { id: 7, name: "استيعاب مفاهيم المقاسات البسيطة (طويل، قصير، كبير، صغير)" },
+                { id: 8, name: "مهارة إكمال الأنماط البصرية والعددية البسيطة بشكل منطقي" },
+                { id: 9, name: "حل المسائل الرياضية التفكيرية البسيطة القائمة على الجمع المحسوس" },
+                { id: 10, name: "إدراك فكرة الوقت الأساسية والتتابع الزمني للأحداث اليومية" },
+                { id: 11, name: "مهارات الفرز والتنظيم وبناء المجموعات المتناغمة بذكاء" },
+                { id: 12, name: "التأزر البصري الحركي أثناء رسم الأرقام الحسابية الدقيقة" },
+                { id: 13, name: "المرونة الذهنية والسرعة في مطابقة الأرقام المتشابهة" },
+                { id: 14, name: "القدرة على حل الألغاز العددية من خلال التفكير والمحاولة" },
+                { id: 15, name: "المشاركة في الألعاب والأنشطة الرياضية الحسابية الجماعية" },
+                { id: 16, name: "فهم مفهوم الصفر كمجموعة خالية وخالية من العناصر" },
+                { id: 17, name: "التنظيم الذاتي والمحافظة على كتاب التمارين الرياضية نظيفاً" }
+            ],
+            "اللغة الإنجليزية": [
+                { id: 1, name: "Recognition of English Alphabet letters by names and sounds" },
+                { id: 2, name: "Ability to trace and write English uppercase and lowercase letters" },
+                { id: 3, name: "Vocabulary building (Colors, Animals, Family, Fruits, Shapes)" },
+                { id: 4, name: "Understanding and responding to classroom spoken instructions" },
+                { id: 5, name: "Ability to introduce oneself and greet teachers and peers" },
+                { id: 6, name: "Listening and engaging properly with short English stories" },
+                { id: 7, name: "Active participation in English songs and phonics rhymes" },
+                { id: 8, name: "Matching English words correctly with corresponding pictures" },
+                { id: 9, name: "Fine motor skills control while handling pencils and crayons" },
+                { id: 10, name: "Confidence in speaking and pronouncing English terms correctly" },
+                { id: 11, name: "Differentiating between singular and plural nouns basic forms" },
+                { id: 12, name: "Expressing basic needs and emotions using short English sentences" },
+                { id: 13, name: "Asking and answering simple questions (What is this? Who are you?)" },
+                { id: 14, name: "Counting and recognizing numbers 1 to 20 in English fluidly" },
+                { id: 15, name: "Organization and maintaining cleanliness of English worksheets" },
+                { id: 16, name: "Phonological awareness and recognizing initial letter sounds" },
+                { id: 17, name: "General enthusiasm and curiosity towards learning English" }
+            ],
+            "العلوم": [
+                { id: 1, name: "التعرف على الكائنات الحية والتمييز بين الإنسان والحيوان والنبات" },
+                { id: 2, name: "تمييز أجزاء الجسم الأساسية ووظيفة الحواس الخمس الكبرى" },
+                { id: 3, name: "فهم وتصنيف حالات الطقس والفصول الأربعة وخصائصها المميزة" },
+                { id: 4, name: "حب الاستكشاف العلمي وفضول طرح الأسئلة التحليلية المفيدة" },
+                { id: 5, name: "القدرة على الملاحظة والمقارنة بين المواد (صلب، سائل، ناعم، خشن)" },
+                { id: 6, name: "معرفة احتياجات الكائن الحي الأساسية للبقاء (الماء، الهواء، الغذاء)" },
+                { id: 7, name: "المشاركة الفعالة والتجريب الآمن في الأنشطة المعملية البسيطة" },
+                { id: 8, name: "فهم ظاهرة الليل والنهار وعلاقتها بحركة الشمس بأسلوب مبسط" },
+                { id: 9, name: "الوعي بالنظافة البيئية وأهمية إعادة التدوير ورمي المخلفات" },
+                { id: 10, name: "تمييز بيئات الحيوانات المختلفة (أليفة، برية، بحرية)" },
+                { id: 11, name: "استخدام أدوات الاستكشاف البسيطة كالعدسة المكبرة بحذر وشغف" },
+                { id: 12, name: "القدرة على التنبؤ بنتائج التجارب السهلة (يطفو، يغوص)" },
+                { id: 13, name: "احترام الكائنات الحية والرفق بالحيوان والمحافظة على النبات" },
+                { id: 14, name: "الربط السببي المنطقي بين الأفعال والنتائج في الظواهر الطبيعية" },
+                { id: 15, name: "الاستماع والتركيز في الفيديوهات والشروح العلمية التفاعلية" },
+                { id: 16, name: "مهارة التعبير بالرسم أو التلوين عن المفاهيم العلمية المشروحة" },
+                { id: 17, name: "التعاون مع الزملاء في المجموعات البحثية الصغيرة داخل الصف" }
+            ],
+            "المهارات الحياتية والاجتماعية": [
+                { id: 1, name: "التفاعل الإيجابي والاتصال الفعال مع الزملاء ومعلمات الصف" },
+                { id: 2, name: "القدرة على التعبير عن المشاعر والاحتياجات الذاتية باتزان" },
+                { id: 3, name: "الالتزام التام بالقواعد والأنظمة الصفية المحددة للعمل" },
+                { id: 4, name: "الاعتماد الكامل على النفس في أداء المهام والترتيب الفردي" },
+                { id: 5, name: "المشاركة بحيوية في اللعب التعاوني والأنشطة البنائية الجماعية" },
+                { id: 6, name: "مشاركة الأدوات الشخصية والألعاب مع الأقران بروح رياضية" },
+                { id: 7, name: "حل النزاعات والمشكلات البسيطة مع الزملاء ودياً وحضارياً" },
+                { id: 8, name: "المحافظة على نظافة وترتيب الصف والمقعد بعد الانتهاء من الأنشطة" },
+                { id: 9, name: "آداب التحدث والاستماع والإنصات دون مقاطعة الآخرين بحدة" },
+                { id: 10, name: "المرونة والتكيف السلس مع التغير بين الأنشطة التعليمية" },
+                { id: 11, name: "تنظيم الأدوات والحقيبة المدرسية بشكل ذاتي مستقل ومسؤول" },
+                { id: 12, name: "احترام الاختلاف ومساعدة الأصدقاء المحتاجين لدعم داخل الروضة" },
+                { id: 13, name: "إظهار مشاعر التعاطف والود والاعتذار عند ارتكاب الخطأ تلقائياً" },
+                { id: 14, name: "الثقة بالنفس أثناء قيادة المجموعات والمشاركة في الإذاعة" },
+                { id: 15, name: "التحكم في الغضب وردود الأفعال عند مواجهة المواقف الصعبة" },
+                { id: 16, name: "تطبيق آداب السير، والجلوس الصحيح، وحفظ السلامة الشخصية" },
+                { id: 17, name: "التفاعل والاعتزاز بالهوية الوطنية والمناسبات المجتمعية الحافلة" }
+            ]
+        };
+
+        let performanceRecords = {};
+
+        // دالة فحص وتوليد الرابط أو قراءة البيانات منه
+        function checkUrlHash() {
+            if (window.location.hash) {
+                try {
+                    const hashData = window.location.hash.substring(1);
+                    // فك التشفير من Base64 ودعم النصوص العربية بـ UTF-8
+                    const decodedData = decodeURIComponent(escape(atob(hashData)));
+                    const parsed = JSON.parse(decodedData);
+                    if (parsed && typeof parsed === 'object') {
+                        performanceRecords = parsed;
+                        // حفظ البيانات المفكوكة في المتصفح أيضاً لضمان استمراريتها
+                        localStorage.setItem('ev_engaz_data_v2', JSON.stringify(performanceRecords));
+                    }
+                } catch (e) {
+                    console.error("خطأ في قراءة بيانات الرابط المشارك:", e);
+                }
+            } else {
+                performanceRecords = JSON.parse(localStorage.getItem('ev_engaz_data_v2')) || {};
+            }
+        }
+
+        // دالة إنشاء الرابط ونسخه إلى الحافظة
+        function shareDataLink() {
+            try {
+                const dataString = JSON.stringify(performanceRecords);
+                // التشفير إلى Base64 مع دعم النصوص العربية بـ UTF-8
+                const encodedData = btoa(unescape(encodeURIComponent(dataString)));
+                const shareUrl = window.location.origin + window.location.pathname + '#' + encodedData;
+                
+                navigator.clipboard.writeText(shareUrl).then(() => {
+                    alert("✓ تم نسخ رابط مشاركة البيانات بنجاح إلى الحافظة! يمكنك الآن إرساله لمعلمات الروضة أو الإدارة مباشرة.");
+                }).catch(err => {
+                    alert("تعذر نسخ الرابط تلقائياً، يمكنك نسخه من شريط العنوان بعد ظهور الـ #");
+                    window.location.hash = encodedData;
+                });
+            } catch (e) {
+                alert("حدث خطأ أثناء محاولة توليد الرابط.");
+                console.error(e);
+            }
+        }
+
+        // تهيئة وتشغيل المنصة
+        function initPlatform() {
+            checkUrlHash(); // استدعاء فحص الرابط أولاً
+
+            const datalist = document.getElementById('students-datalist');
+            datalist.innerHTML = '';
+            studentsDatabase.forEach(st => {
+                let op = document.createElement('option');
+                op.value = st.name.trim();
+                datalist.appendChild(op);
+            });
+
+            handleSubjectChange(); 
+            updateDashboardStats();
+            renderMainTable();
+        }
+
+        function showMainDashboard() {
+            document.getElementById('view-teacher-profile').classList.remove('active');
+            document.getElementById('view-dashboard').classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // معالجة اختيار الطالب لمعرفة صفه وشعبته وتعبئتها في الحقل القابل للتعديل
+        function handleStudentSelect() {
+            const inputVal = document.getElementById('students-input').value.trim();
+            const student = studentsDatabase.find(s => s.name.trim() === inputVal);
+            const classDisplay = document.getElementById('student-class-display');
+            
+            if (student) {
+                classDisplay.value = student.group;
+            }
+        }
+
+        // معالجة تغيير المادة لإعادة بناء الحاسبة وبنودها
+        function handleSubjectChange() {
+            const currentSubject = document.getElementById('subject-select').value;
+            document.getElementById('calc-subject-badge').innerText = currentSubject;
+            buildCalculatorDOM(currentSubject);
+        }
+
+        function viewStudentProfile(name) {
+            document.getElementById('view-dashboard').classList.remove('active');
+            const profile = document.getElementById('view-teacher-profile');
+            profile.classList.add('active');
+
+            const student = studentsDatabase.find(s => s.name.trim() === name.trim()) || { name: name, group: "طالب غير مسجل" };
+            document.getElementById('profile-name').innerText = student.name;
+            document.getElementById('profile-specialty').innerText = student.group;
+
+            const records = performanceRecords[name] || [];
+            document.getElementById('profile-visits').innerText = records.length;
+            
+            let total = 0;
+            let tbody = document.getElementById('profile-history-list');
+            tbody.innerHTML = '';
+
+            if(records.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400 text-xs">لا يوجد سجل تقييمات ومواد مرصودة لهذا الطالب بعد.</td></tr>`;
+                document.getElementById('profile-avg').innerText = '0%';
+                return;
+            }
+
+            records.forEach(rec => {
+                total += parseFloat(rec.score);
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 transition-all">
+                        <td class="p-3 font-semibold text-slate-600 text-xs">
+                            <span class="block">${rec.date}</span>
+                            <span class="inline-block mt-1 px-1.5 py-0.5 bg-slate-100 border border-slate-200 text-slate-700 rounded text-[10px] font-bold">${rec.subject}</span>
+                        </td>
+                        <td class="p-3 text-center font-black text-indigo-600">${rec.score}%</td>
+                        <td class="p-3 font-medium text-emerald-700 text-xs leading-normal">${rec.strength}</td>
+                        <td class="p-3 text-xs text-slate-600 leading-relaxed">
+                            <div class="font-bold text-rose-600 mb-0.5">الاحتياجات المرصودة: <span class="font-medium text-slate-700">${rec.weakness || 'لا يوجد'}</span></div>
+                            <div class="bg-slate-50 p-2 rounded border border-slate-200 mt-1"><strong>تقرير الأداء:</strong> ${rec.note}</div>
+                            ${rec.recommendations ? `<div class="bg-indigo-50/60 p-2 rounded border border-indigo-100 mt-1 text-indigo-900"><strong>توصيات الإدارة:</strong> ${rec.recommendations}</div>` : ''}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('profile-avg').innerText = (total / records.length).toFixed(1) + '%';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // بناء حاسبة المعايير الـ 17 ديناميكياً حسب المادة
+        function buildCalculatorDOM(subject) {
+            const container = document.getElementById('calc-items');
+            container.innerHTML = '';
+            const items = subjectIndicators[subject] || subjectIndicators["اللغة العربية"];
+
+            items.forEach(item => {
+                container.innerHTML += `
+                    <div class="calc-item-row bg-white p-3 rounded-xl border border-slate-200 mb-2 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-3 transition-all hover:border-indigo-300" data-id="${item.id}" data-name="${item.name}">
+                        <span class="text-xs font-bold text-slate-700 md:w-1/2 flex gap-2">
+                            <span class="text-indigo-600 font-extrabold">${item.id}.</span> ${item.name}
+                        </span>
+                        <div class="flex items-center gap-1.5 w-full md:w-auto justify-end">
+                            <input type="radio" id="r-${item.id}-1" name="item-${item.id}" value="1" onchange="calculateLiveScore()" class="rating-radio hidden">
+                            <label for="r-${item.id}-1" class="px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-bold cursor-pointer transition-all hover:bg-slate-200">1 (ضعيف)</label>
+                            
+                            <input type="radio" id="r-${item.id}-2" name="item-${item.id}" value="2" onchange="calculateLiveScore()" class="rating-radio hidden">
+                            <label for="r-${item.id}-2" class="px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-bold cursor-pointer transition-all hover:bg-slate-200">2 (مقبول)</label>
+                            
+                            <input type="radio" id="r-${item.id}-3" name="item-${item.id}" value="3" onchange="calculateLiveScore()" class="rating-radio hidden" checked>
+                            <label for="r-${item.id}-3" class="px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-bold cursor-pointer transition-all hover:bg-slate-200">3 (جيد)</label>
+                            
+                            <input type="radio" id="r-${item.id}-4" name="item-${item.id}" value="4" onchange="calculateLiveScore()" class="rating-radio hidden">
+                            <label for="r-${item.id}-4" class="px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-bold cursor-pointer transition-all hover:bg-slate-200">4 (ممتاز)</label>
+                        </div>
+                    </div>
+                `;
+            });
+            calculateLiveScore();
+        }
+
+        function openCalculator() {
+            const modal = document.getElementById('calc-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.add('opacity-100'), 50);
+        }
+
+        function closeCalculator() {
+            const modal = document.getElementById('calc-modal');
+            modal.classList.remove('opacity-100');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        function clearCalculator() {
+            const subject = document.getElementById('subject-select').value;
+            const items = subjectIndicators[subject] || [];
+            items.forEach(item => {
+                const el = document.getElementById(`r-${item.id}-3`);
+                if(el) el.checked = true;
+            });
+            calculateLiveScore();
+        }
+
+        function calculateLiveScore() {
+            const subject = document.getElementById('subject-select').value;
+            const items = subjectIndicators[subject] || [];
+            let totalMax = items.length * 4;
+            let currentScore = 0;
+            let strengths = [];
+            let weaknesses = [];
+
+            items.forEach(item => {
+                let checkedRadio = document.querySelector(`input[name="item-${item.id}"]:checked`);
+                let checkedVal = checkedRadio ? parseInt(checkedRadio.value) : 3;
+                currentScore += checkedVal;
+                if(checkedVal === 4) strengths.push(item.name);
+                if(checkedVal < 3) weaknesses.push(item.name);
+            });
+
+            let percentage = ((currentScore / totalMax) * 100).toFixed(1);
+            document.getElementById('live-calc-score').innerText = percentage + '%';
+            
+            document.getElementById('live-strength').innerText = strengths.length > 0 ? strengths[0] : "الالتزام العام ببنود المادة";
+            document.getElementById('live-weaknesses').innerText = weaknesses.length > 0 ? weaknesses.join(' ، ') : "لا توجد احتياجات حرجة";
+            
+            return { percentage, strengths, weaknesses };
+        }
+
+        function applyCalculation() {
+            const results = calculateLiveScore();
+            const subject = document.getElementById('subject-select').value;
+            
+            document.getElementById('visit-score').value = results.percentage;
+            document.getElementById('strength-point').value = results.strengths.length > 0 ? results.strengths[0] : "الاستجابة لمتطلبات المنهج";
+            document.getElementById('weakness-point').value = results.weaknesses.length > 0 ? results.weaknesses.join(' ، ') : "لا توجد ثغرات أدائية";
+            
+            let noteText = `بناءً على الملاحظة المقننة لتقييم مادة (${subject})، أظهر الطالب تفوقاً واعداً ومميزاً في معيار: (${results.strengths.length > 0 ? results.strengths.slice(0,2).join(' و ') : 'التفاعل المعرفي المستقر'}).`;
+            if(results.weaknesses.length > 0) {
+                noteText += ` ونوصي بتركيز الخطط العلاجية الفردية القادمة على مهارات ومؤشرات: (${results.weaknesses.slice(0,3).join(' ، ')}) لرفع الكفاءة التراكمية للبطل.`;
+            } else {
+                noteText += ` ويحافظ البطل الصغير على مستويات متوازنة ودافعية مرتفعة للغاية تغطي الأهداف التعليمية الموضوعة للربع الدراسي بنجاح.`;
+            }
+            
+            document.getElementById('evaluator-note').value = noteText;
+            
+            document.getElementById('auto-fill-badge').classList.remove('hidden');
+            const container = document.getElementById('evaluation-form');
+            container.classList.add('auto-filled-pulse');
+            setTimeout(() => container.classList.remove('auto-filled-pulse'), 1000);
+            
+            closeCalculator();
+        }
+
+        // حفظ واعتماد استمارة الرصد بالنظام التراكمي ومحلياً
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const studentName = document.getElementById('students-input').value.trim();
+            const classGroup = document.getElementById('student-class-display').value.trim(); 
+            const score = document.getElementById('visit-score').value;
+            const strength = document.getElementById('strength-point').value;
+            const weakness = document.getElementById('weakness-point').value;
+            const note = document.getElementById('evaluator-note').value;
+            const recommendations = document.getElementById('other-recommendations').value;
+            const subject = document.getElementById('subject-select').value;
+
+            if(!studentName) return;
+
+            let existingStudent = studentsDatabase.find(s => s.name.trim() === studentName);
+            if(existingStudent) {
+                existingStudent.group = classGroup;
+            } else {
+                studentsDatabase.push({ name: studentName, group: classGroup });
+                initPlatform();
+            }
+
+            if(!performanceRecords[studentName]) {
+                performanceRecords[studentName] = [];
+            }
+
+            performanceRecords[studentName].push({
+                date: new Date().toLocaleDateString('ar-SA'),
+                subject: subject,
+                score: score,
+                strength: strength,
+                weakness: weakness,
+                note: note,
+                recommendations: recommendations
+            });
+
+            localStorage.setItem('ev_engaz_data_v2', JSON.stringify(performanceRecords));
+            
+            document.getElementById('rec-title').innerText = `تم اعتماد ورصد ملف التقييم بنجاح للطالب: ${studentName}`;
+            document.getElementById('rec-text').innerText = `المادة: ${subject} | الصف: ${classGroup} | معدل المادة المرصود: ${score}% - تم تسجيل التشخيص الوصفي في السجل المشترك تحت إشراف رئيسة القسم أ/ ولاء يونس الدهيسات.`;
+            document.getElementById('recommendation-box').classList.remove('hidden');
+
+            updateDashboardStats();
+            renderMainTable();
+            clearForm();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function calculateStudentAvg(name) {
+            let recs = performanceRecords[name] || [];
+            if(recs.length === 0) return 0;
+            let sum = recs.reduce((acc, current) => acc + parseFloat(current.score), 0);
+            return (sum / recs.length).toFixed(1);
+        }
+
+        function updateDashboardStats() {
+            let keys = Object.keys(performanceRecords);
+            document.getElementById('stat-total-students').innerText = studentsDatabase.length;
+            
+            let totalEvals = 0;
+            let sumPerformance = 0;
+            let needsDevCount = 0;
+
+            keys.forEach(k => {
+                totalEvals += performanceRecords[k].length;
+                let avg = parseFloat(calculateStudentAvg(k));
+                sumPerformance += avg;
+                if(avg < 75) needsDevCount++;
+            });
+
+            document.getElementById('stat-total-evals').innerText = totalEvals;
+            document.getElementById('stat-avg-performance').innerText = keys.length > 0 ? (sumPerformance / keys.length).toFixed(1) + '%' : '0%';
+            document.getElementById('stat-needs-dev').innerText = needsDevCount;
+        }
+
+        function renderMainTable() {
+            const tbody = document.getElementById('main-students-list');
+            tbody.innerHTML = '';
+
+            studentsDatabase.forEach(st => {
+                let name = st.name.trim();
+                let hasData = performanceRecords[name] && performanceRecords[name].length > 0;
+                let avg = hasData ? calculateStudentAvg(name) + '%' : 'لم يرصد بعد';
+                let count = hasData ? performanceRecords[name].length : 0;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 transition-all">
+                        <td class="p-4 font-bold text-slate-700">${name}</td>
+                        <td class="p-4 text-center text-xs font-semibold text-indigo-900/80">${st.group}</td>
+                        <td class="p-4 text-center font-black ${hasData ? 'text-indigo-600 text-base' : 'text-slate-400'}">${avg}</td>
+                        <td class="p-4 text-center text-slate-500 font-bold">${count} مادة</td>
+                        <td class="p-4 text-center no-print">
+                            <button onclick="viewStudentProfile('${name}')" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-xl text-xs font-bold transition-all border border-indigo-100">
+                                فتح السجل والطباعة
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function clearForm() {
+            document.getElementById('evaluation-form').reset();
+            document.getElementById('strength-point').value = '';
+            document.getElementById('weakness-point').value = '';
+            document.getElementById('student-class-display').value = '';
+            document.getElementById('auto-fill-badge').classList.add('hidden');
+        }
+
+        function resetPlatform() {
+            if(confirm('تنبيــه! هل أنت متأكد من مسح جميع سجلات التقييم والمواد الدراسية المرصودة نهائياً؟')) {
+                performanceRecords = {};
+                localStorage.removeItem('ev_engaz_data_v2');
+                // تصفير الهاش أيضاً عند الحذف لضمان عدم بقائها بالرابط
+                window.location.hash = '';
+                document.getElementById('recommendation-box').classList.add('hidden');
+                initPlatform();
+            }
+        }
+
+        window.onload = initPlatform;
+    </script>
+</body>
+</html>
